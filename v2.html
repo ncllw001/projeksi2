@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>D'ANTARA BARBERSHOP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;600;800&display=swap">
+
+<style>
+/* =====================================================
+   1. WARNA & DASAR  (ubah warna utama di sini)
+   ===================================================== */
+:root {
+  --tx: #0F1B34;      /* teks */
+  --bg: #F2F4F9;      /* latar halaman */
+  --cd: #FFFFFF;      /* latar kartu */
+  --ln: #DCE1EC;      /* garis */
+  --mu: #66708A;      /* teks pudar */
+  --r:  #D4352C;      /* merah (tombol utama) */
+  --bl: #2A52BE;      /* biru */
+  --nv: #0F1B34;      /* navy (sidebar, hero) */
+  --wr: #FFF1D1;      /* kuning muda (status menunggu) */
+  --wt: #8A5A00;
+  --ok: #DDF4E4;      /* hijau muda (status selesai) */
+  --okt: #17673A;
+  --bt: #E3EBFF;      /* biru muda */
+
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Mode gelap otomatis */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tx: #EEF1F9; --bg: #0A1120; --cd: #131D36; --ln: #26335A; --mu: #93A0C0;
+    --nv: #1C2D5E; --wr: #3A2E10; --wt: #F5C76A; --ok: #143522; --okt: #7FE0A2; --bt: #1B2A55;
+  }
+}
+:root[data-theme="dark"] {
+  --tx: #EEF1F9; --bg: #0A1120; --cd: #131D36; --ln: #26335A; --mu: #93A0C0;
+  --nv: #1C2D5E; --wr: #3A2E10; --wt: #F5C76A; --ok: #143522; --okt: #7FE0A2; --bt: #1B2A55;
+}
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 14px/1.45 Manrope, system-ui, sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: Oswald, Impact, sans-serif;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: .3px;
+}
+h1 { font-size: 30px; line-height: 1.1; }
+h2 { font-size: 21px; }
+h3 { font-size: 16px; }
+
+/* Motif tiang barber (garis merah-putih-biru) */
+.pole {
+  height: 8px;
+  background: repeating-linear-gradient(135deg, var(--r) 0 10px, #fff 10px 20px, var(--bl) 20px 30px);
+}
+
+/* =====================================================
+   2. KOMPONEN UMUM
+   ===================================================== */
+.mu  { color: var(--mu); font-size: 12px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.g   { display: flex; gap: 8px; align-items: center; }
+
+.card {
+  background: var(--cd);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.card.sel { border-color: var(--r); box-shadow: 0 0 0 2px var(--r) inset; }
+
+.btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--r);
+  color: #fff;
+  padding: 13px;
+  font: 800 14px Manrope, sans-serif;
+  margin: 8px 0;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+.btn.o { background: transparent; color: var(--tx); border: 2px solid var(--ln); }  /* outline */
+.btn.n { background: var(--nv); color: #fff; }                                      /* navy */
+.btn.s { display: inline-block; width: auto; padding: 6px 12px; font-size: 12px; margin: 2px; }  /* kecil */
+.btn:disabled { opacity: .4; }
+
+.chip {
+  display: inline-block;
+  border: 1.5px solid var(--ln);
+  background: var(--cd);
+  color: var(--tx);
+  border-radius: 99px;
+  padding: 7px 13px;
+  font: 600 13px Manrope, sans-serif;
+  margin: 3px 3px 3px 0;
+  cursor: pointer;
+}
+.chip.on { background: var(--nv); border-color: var(--nv); color: #fff; }
+.chip:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+
+.in {
+  width: 100%;
+  border: 1.5px solid var(--ln);
+  border-radius: 12px;
+  background: var(--cd);
+  color: var(--tx);
+  padding: 11px;
+  font: inherit;
+  margin: 4px 0;
+}
+
+/* Label status */
+.pill { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 800; background: var(--bt); color: var(--bl); }
+.pill.pending { background: var(--wr); color: var(--wt); }
+.pill.done    { background: var(--ok); color: var(--okt); }
+.pill.no      { background: #fde3e1; color: #a3231b; }
+
+.av {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--nv); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 18px Oswald; flex: none;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 78px;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--nv); color: #fff;
+  padding: 10px 16px; border-radius: 12px;
+  opacity: 0; pointer-events: none; transition: .2s;
+  z-index: 9; max-width: 90vw; text-align: center;
+}
+.toast.on { opacity: 1; transform: translateX(-50%); }
+
+/* =====================================================
+   3. HALAMAN PILIH PERAN & LOGIN ADMIN
+   ===================================================== */
+.land { max-width: 760px; margin: 0 auto; padding: 32px 18px; }
+.land .card { padding: 20px; }
+.login { max-width: 380px; margin: 0 auto; padding: 40px 18px; }
+
+/* =====================================================
+   4. WEB PELANGGAN (HP)
+   ===================================================== */
+.app {
+  max-width: 430px; margin: 0 auto; height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  border-inline: 1px solid var(--ln);
+}
+#scr { flex: 1; overflow-y: auto; padding: 14px 16px 20px; }
+
+#nav { display: flex; background: var(--cd); border-top: 1px solid var(--ln); }
+#nav a { flex: 1; text-align: center; padding: 9px 0 11px; cursor: pointer; font-size: 11px; color: var(--mu); font-weight: 600; }
+#nav a b { display: block; font-size: 19px; }
+#nav a.on { color: var(--r); }
+
+.ban {
+  height: 150px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--nv), var(--bl));
+  background-size: cover; background-position: center;
+  color: #fff; display: flex; align-items: flex-end;
+  padding: 14px; font: 700 20px Oswald; line-height: 1.15;
+}
+
+.step { display: flex; gap: 12px; align-items: center; }
+.step i {
+  font: 700 16px Oswald; font-style: normal;
+  background: var(--r); color: #fff;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex: none;
+}
+
+.pts { background: var(--nv); color: #fff; border-radius: 16px; padding: 16px; }
+.bar { height: 10px; background: #ffffff33; border-radius: 9px; overflow: hidden; margin: 8px 0; }
+.bar i { display: block; height: 100%; background: #F2B33D; }
+
+/* =====================================================
+   5. PANEL ADMIN
+   ===================================================== */
+.adm { display: flex; min-height: 100dvh; }
+
+#sd { width: 220px; flex: none; background: var(--nv); color: #fff; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+#sd button {
+  background: transparent; color: #cfd8f3; border: 0; text-align: left;
+  padding: 10px 12px; border-radius: 10px; font: 600 14px Manrope; cursor: pointer;
+  display: flex; justify-content: space-between;
+}
+#sd button.on { background: var(--r); color: #fff; }
+
+#mn { flex: 1; padding: 18px; min-width: 0; }
+.two  { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+.stat { border-left: 5px solid var(--r); }
+.stat:nth-child(2) { border-color: #F2B33D; }
+.stat:nth-child(3) { border-color: #2E9E5B; }
+.stat:nth-child(4) { border-color: var(--bl); }
+.big { font: 700 24px Oswald; }
+
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-size: 11px; color: var(--mu); }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--ln); font-size: 13px; vertical-align: middle; }
+tr.sl td { background: var(--bt); }
+.sc { overflow-x: auto; }
+
+/* Sel jadwal barber */
+.cell { border: 1.5px dashed var(--ln); border-radius: 8px; min-height: 36px; padding: 4px 6px; font-size: 12px; cursor: pointer; }
+.cell.f { background: var(--nv); border: 0; color: #fff; }
+.cell.f.p { background: #B7791F; }   /* menunggu */
+.cell.f.d { background: var(--r); }  /* dikerjakan */
+.cell.f.k { background: #2E9E5B; }   /* selesai */
+.cell.b { background: var(--ln); border-style: solid; opacity: .7; }  /* diblok */
+
+.hb { height: 14px; background: var(--ln); border-radius: 8px; overflow: hidden; margin: 4px 0; }
+.hb i { display: block; height: 100%; background: var(--bl); }
+
+@media (max-width: 800px) {
+  .adm { flex-direction: column; }
+  #sd { width: auto; flex-direction: row; flex-wrap: wrap; }
+  .two { grid-template-columns: 1fr; }
+}
+/* =====================================================
+   6. PERCANTIK TAMPILAN (aturan di bawah menimpa yang di atas)
+   ===================================================== */
+body { background: radial-gradient(900px 380px at 50% -140px, var(--bt), transparent 70%), var(--bg); background-attachment: fixed; }
+.card { box-shadow: 0 1px 2px rgba(15,27,52,.05), 0 8px 20px -10px rgba(15,27,52,.18); }
+.pole { height: 10px; }
+
+.btn { background: linear-gradient(180deg, #e84a40, var(--r)); box-shadow: 0 8px 16px -8px rgba(212,53,44,.7); transition: transform .12s, filter .12s; }
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: scale(.98); }
+.btn.n { background: linear-gradient(180deg, #213566, var(--nv)); box-shadow: 0 8px 16px -8px rgba(15,27,52,.7); }
+.btn.o { background: transparent; box-shadow: none; }
+.in:focus { outline: 2px solid var(--bl); outline-offset: 1px; }
+
+/* Banner & kartu utama */
+.ban {
+  border-radius: 20px; position: relative; overflow: hidden;
+  background-image: radial-gradient(circle at 92% 14%, rgba(255,255,255,.18) 0 58px, transparent 59px),
+                    linear-gradient(135deg, var(--nv) 0%, #2A52BE 58%, #D4352C 135%);
+  box-shadow: 0 14px 24px -14px rgba(15,27,52,.6);
+}
+.av { background: linear-gradient(135deg, var(--bl), var(--nv)); box-shadow: 0 6px 12px -6px rgba(15,27,52,.6); }
+.pts { background: linear-gradient(135deg, #1d3a7a, var(--nv)); box-shadow: 0 14px 24px -14px rgba(15,27,52,.7); }
+#nav a b { margin: 0 14px 2px; padding: 2px 0; }
+#nav a.on b { background: var(--bt); border-radius: 12px; }
+
+/* Header halaman pilih peran & login */
+.hero { background: linear-gradient(160deg, #0F1B34, #1d3a7a 60%, #2A52BE); color: #fff; text-align: center; padding-bottom: 44px; }
+.hero-in { padding: 28px 18px 8px; }
+.logo { background: #ffffff1f; border: 1px solid #ffffff33; display: flex; align-items: center; justify-content: center; }
+.hero .logo { width: 68px; height: 68px; border-radius: 22px; font-size: 32px; margin: 0 auto 12px; }
+.hero h1 span { color: #ff8a80; }
+.hero p { opacity: .8; margin: 8px 0 0; }
+.land, .login { padding-top: 0; margin-top: -26px; position: relative; }
+.role { display: flex; gap: 14px; align-items: flex-start; }
+.role .ri { font-size: 30px; width: 56px; height: 56px; border-radius: 16px; background: var(--bt); display: flex; align-items: center; justify-content: center; flex: none; }
+.role .btn { margin-bottom: 0; }
+
+/* Admin */
+#sd { background: linear-gradient(180deg, #162a5a, var(--nv)); }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.brand .logo { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; flex: none; }
+.who { display: inline-flex; align-items: center; gap: 8px; background: var(--cd); border: 1px solid var(--ln); border-radius: 99px; padding: 4px 14px 4px 4px; font-weight: 600; font-size: 13px; }
+.who i { width: 28px; height: 28px; border-radius: 50%; background: var(--r); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 13px Oswald; font-style: normal; }
+.stat.withic { display: flex; align-items: center; gap: 12px; }
+.ic { font-size: 22px; width: 44px; height: 44px; border-radius: 12px; background: var(--bt); display: flex; align-items: center; justify-content: center; flex: none; }
+tr:hover td { background: var(--bt); }
+
+/* Kolom password: tombol mata & pesan error */
+.pwf { position: relative; }
+.pwf .in { padding-right: 48px; }
+.eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--mu); padding: 8px; cursor: pointer; display: flex; border-radius: 10px; }
+.eye:hover { color: var(--tx); background: var(--bt); }
+.in.err { border-color: #D93025; background: rgba(217,48,37,.08); }
+.ferr { display: none; color: #D93025; font-weight: 700; font-size: 12px; margin: 2px 2px 8px; }
+.ferr.on { display: block; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.in.shake { animation: shake .35s; }
+@media (prefers-reduced-motion: reduce) { .in.shake { animation: none; } }
+.toast.bad { background: #B3261E; }
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+<div class="toast" id="t"></div>
+
+<script>
+/* =====================================================
+   A. DATA TETAP (barber, layanan, gaya rambut)
+   ===================================================== */
+const BARBERS = [
+  { n: 'Pratama',       r: 'Owner & Head Barber', s: ['Fade', 'Klasik'],      y: 9, k: 4.9, p: 75, c: 'Barbering Dasar, Fade Master' },
+  { n: 'Rizky Aditya',  r: 'Senior Barber',       s: ['Textured', 'Crop'],    y: 6, k: 4.8, p: 55, c: 'Barbering Nasional' },
+  { n: 'Dimas Saputra', r: 'Beard & Classic',     s: ['Klasik', 'Jenggot'],   y: 5, k: 4.7, p: 50, c: 'Grooming Jenggot' },
+  { n: 'Bagas',         r: 'Barber',              s: ['Textured', 'Fade'],    y: 3, k: 4.6, p: 45, c: 'Barbering Dasar' }
+];
+
+// [nama, harga (ribu), durasi (menit)]
+const ADDONS = [
+  ['Keramas', 15, 10],
+  ['Pijat kepala & bahu', 25, 15],
+  ['Cukur jenggot / kumis', 20, 10],
+  ['Creambath', 35, 20],
+  ['Pewarna rambut', 80, 60],
+  ['Smoothing', 150, 90]
+];
+
+// Rekomendasi gaya per bentuk wajah: [nama gaya, kategori]
+const FACES = {
+  Oval:  [['Textured Quiff', 'Textured'], ['Classic Side Part', 'Klasik'], ['Mid Fade + Crop', 'Fade']],
+  Bulat: [['Pompadour', 'Klasik'], ['High Fade + Quiff', 'Fade'], ['Textured Crop', 'Textured']],
+  Kotak: [['Buzz Cut', 'Fade'], ['Side Part', 'Klasik'], ['Textured Fringe', 'Textured']],
+  Hati:  [['Fringe Textured', 'Textured'], ['Taper Fade', 'Fade'], ['Slick Back', 'Klasik']]
+};
+
+const HOURS = Array.from({ length: 11 }, (_, i) => 10 + i);   // jam 10:00 - 20:00
+const DAYS = ['Hari ini', 'Besok', 'Lusa'];
+const STATUS = { pending: 'Menunggu', ok: 'Diterima', doing: 'Dikerjakan', done: 'Selesai', no: 'Ditolak' };
+
+const DEFAULT_PASSWORD = 'admin123';   // password awal admin (ganti lewat menu Pengaturan)
+const STORAGE_KEY = 'dantara_barbershop_local_v1';
+
+// Pengaturan awal jika penyimpanan lokal masih kosong
+const DEFAULT_CFG = {
+  act: [1, 1, 1, 1, 1, 0],
+  ban: [
+    { t: 'Diskon 20% untuk pelanggan baru' },
+    { t: 'Paket Fade + Keramas + Pijat' },
+    { t: 'Kumpulkan 250 poin, cukur gratis' }
+  ]
+};
+
+/* =====================================================
+   B. FUNGSI BANTU
+   ===================================================== */
+const $ = q => document.querySelector(q);
+
+// Amankan teks dari pengguna sebelum masuk ke HTML
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+// Harga disimpan dalam ribuan: 75 -> Rp75.000
+const rp = n => 'Rp' + Math.round(n * 1000).toLocaleString('id-ID');
+
+// Tanggal: i = 0 (hari ini), 1 (besok), 2 (lusa)
+const isoDate = i => { const d = new Date(); d.setDate(d.getDate() + i); return d.toLocaleDateString('en-CA'); };
+const dayLabel = i => { const d = new Date(); d.setDate(d.getDate() + i); return d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const dayIndex = b => [0, 1, 2].find(i => isoDate(i) === b.dt);
+
+const now = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+const route = () => location.hash.slice(1);   // '' | 'pelanggan' | 'admin'
+
+function toast(msg, bad) {
+  const el = $('#t');
+  el.textContent = msg;
+  el.classList.toggle('bad', !!bad);
+  el.classList.add('on');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('on'), 3000);
+}
+
+// Hash password dengan fallback jika dibuka lewat file:// (non-HTTPS)
+async function sha(text) {
+  const input = 'dantara:' + text;
+  if (window.crypto && crypto.subtle) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+      return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) {}
+  }
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+/* =====================================================
+   C. STATE & PENYIMPANAN LOKAL (MANDIRI DI DEVICE)
+   ===================================================== */
+const M = {
+  bookings: {},
+  msgs: {},
+  cfg: null,
+  pts: 150,
+  pw: null,
+  ready: true,
+  status: 'ok',
+  err: ''
+};
+
+const S = {
+  // pelanggan
+  scr: 'home', login: false, guest: false, otp: false, ret: null,
+  face: null, busy: false, slide: 0, cat: 'Semua', acc: 'Riwayat',
+  last: null, sug: '', draft: null,
+  // admin
+  auth: false, tab: 'dash', jd: 0, sel: null, ksel: null,
+  dirty: false
+};
+
+try { S.auth = sessionStorage.getItem('dantara_auth') === '1'; } catch (e) {}
+
+const newDraft = () => ({ b: null, add: [], day: 0, t: null, note: '', use: 0, pay: 'QRIS', wa: '' });
+S.draft = newDraft();
+
+function saveLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      bookings: M.bookings,
+      msgs: M.msgs,
+      cfg: M.cfg,
+      pts: M.pts,
+      pw: M.pw
+    }));
+  } catch (e) {
+    toast('Gagal menyimpan ke browser: ' + e.message, true);
+  }
+}
+
+function loadLocal(notifyChanges = false) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+
+    if (notifyChanges && data.bookings) {
+      Object.entries(data.bookings).forEach(([id, d]) => {
+        const old = M.bookings[id];
+        if (route() === 'admin' && !old && !d.blk) {
+          toast('Booking baru dari ' + d.cust + ' · ' + d.t + ':00');
+        }
+        if (route() === 'pelanggan' && d.mine && old && old.st !== d.st) {
+          const text = { ok: 'diterima barber', no: 'ditolak', doing: ': cukur dimulai', done: 'selesai, terima kasih!' }[d.st];
+          if (text) toast('Booking ' + id + ' ' + text);
+        }
+      });
+    }
+
+    M.bookings = data.bookings || {};
+    M.msgs = data.msgs || {};
+    M.cfg = data.cfg || null;
+    M.pts = typeof data.pts === 'number' ? data.pts : 150;
+    M.pw = data.pw || null;
+  } catch (e) {}
+}
+
+// Sinkronisasi otomatis jika dibuka di dua tab pada browser yang sama
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY) {
+    loadLocal(true);
+    render();
+  }
+});
+
+// Jalankan mutasi state lokal dan simpan ke localStorage
+async function safe(fn, okMsg) {
+  try {
+    await fn();
+    saveLocal();
+    render();
+    if (okMsg) toast(okMsg);
+  } catch (e) {
+    toast('Gagal menyimpan: ' + (e.message || e.code || e), true);
+  }
+}
+
+const cfg = () => M.cfg || DEFAULT_CFG;
+const allBookings = () => Object.values(M.bookings);
+const realBookings = () => allBookings().filter(x => !x.blk);
+const hoursOf = x => Math.ceil(x.dur / 60);
+const byTime = list => [...list].sort((a, b) => (a.dt + String(a.t).padStart(2, '0')).localeCompare(b.dt + String(b.t).padStart(2, '0')));
+
+// Apakah jam tertentu sudah terisi untuk barber tertentu?
+const isTaken = (barber, day, t, dur) =>
+  allBookings().some(x =>
+    x.b === barber && x.dt === isoDate(day) && x.st !== 'no' &&
+    t < x.t + hoursOf(x) && x.t < t + Math.ceil(dur / 60));
+
+// Total harga & durasi booking yang sedang dibuat
+function calc() {
+  const d = S.draft;
+  let price = BARBERS[d.b].p, mins = 50;
+  d.add.forEach(i => { price += ADDONS[i][1]; mins += ADDONS[i][2]; });
+  return { p: price, m: mins };
+}
+
+// Potongan dari poin: 1 = Rp10.000, 2 = cukur gratis
+const discount = () => S.draft.use == 1 ? 10 : S.draft.use == 2 ? BARBERS[S.draft.b].p : 0;
+
+const payLabel = x => x.paid === true ? 'Lunas ' + x.pay : x.paid === 'dp' ? 'DP 50% ' + x.pay : 'Bayar di tempat';
+const pill = st => `<span class="pill ${st}">${STATUS[st]}</span>`;
+const bannerBg = b => b && b.img ? `background-image:url("${String(b.img).replace(/"/g, '%22')}")` : '';
+
+/* =====================================================
+   D. INISIALISASI LOKAL & DATA CONTOH
+   ===================================================== */
+function boot() {
+  loadLocal(false);
+  M.status = 'ok';
+  M.ready = true;
+  M.err = '';
+  render();
+}
+
+const saveCfg = c => safe(() => { M.cfg = c; });
+
+// Isi ulang data contoh (tombol di sidebar admin)
+function seedDemo() {
+  safe(() => {
+    M.bookings = {};
+    const add = (id, cust, b, svc, total, t, pay, paid, st) => {
+      M.bookings[id] = { id, cust, b, svc, total, dur: 50, dt: isoDate(0), t, pay, paid, st };
+    };
+    add('PB-1A0X', 'Hendra W.', 0, 'Cukur',             75, 10, 'QRIS',     true,  'done');
+    add('PB-3M9A', 'Andi P.',   1, 'Cukur + Creambath', 90, 13, 'Tunai',    false, 'pending');
+    add('PB-8D1C', 'Budi S.',   2, 'Cukur + Jenggot',   70, 14, 'Transfer', true,  'pending');
+    add('PB-2X5E', 'Dewa R.',   3, 'Cukur',             40, 15, 'QRIS',     true,  'ok');
+    add('PB-5F7N', 'Fajar N.',  0, 'Cukur',             75, 16, 'QRIS',     true,  'ok');
+    M.pts = 150;
+    M.msgs = {
+      m1: { id: 'm1', t: 'Tolong tambah jam buka', n: 1, ts: 1 },
+      m2: { id: 'm2', t: 'Chat CS: tanya ganti jadwal', n: 0, ts: 0 }
+    };
+  }, 'Data contoh diisi ulang');
+}
+
+/* =====================================================
+   E. WEB PELANGGAN: AKSI
+   ===================================================== */
+function go(screen) {
+  S.scr = screen;
+  render();
+  if ($('#scr')) $('#scr').scrollTop = 0;
+}
+
+function doLogin() {
+  S.login = true;
+  S.otp = false;
+  toast('Berhasil masuk sebagai Rizky Fadli');
+  go(S.ret || 'acc');
+  S.ret = null;
+}
+
+// Simulasi Face Match AI (hasil acak)
+function scanFace() {
+  S.busy = true;
+  render();
+  setTimeout(() => {
+    S.busy = false;
+    S.face = Object.keys(FACES)[Math.floor(Math.random() * 4)];
+    render();
+  }, 1500);
+}
+
+function pickBarber(i) {
+  S.draft.b = i;
+  S.draft.add = [];
+  S.draft.t = null;
+  go('add');
+}
+
+function toggleAddon(i) {
+  const a = S.draft.add;
+  const k = a.indexOf(i);
+  k < 0 ? a.push(i) : a.splice(k, 1);
+  S.draft.t = null;
+  render();
+}
+
+function toPayment() {
+  if (S.draft.t === null) return toast('Pilih jam dulu');
+  if (!S.login && !S.guest) { S.ret = 'pay'; return go('login'); }
+  go('pay');
+}
+
+// Kirim booking ke penyimpanan lokal -> langsung muncul di panel admin
+async function submitBooking() {
+  const d = S.draft, c = calc(), b = BARBERS[d.b], off = discount();
+  const id = 'PB-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+  const lines = [['Cukur', b.p], ...d.add.map(i => [ADDONS[i][0], ADDONS[i][1]])];
+  if (off) lines.push(['Potongan poin', -off]);
+
+  const booking = {
+    id,
+    cust: S.login ? 'Rizky F.' : 'Tamu',
+    b: d.b,
+    svc: 'Cukur' + d.add.map(i => ' + ' + ADDONS[i][0].split(' ')[0]).join(''),
+    total: c.p - off,
+    dur: c.m,
+    dt: isoDate(d.day),
+    t: d.t,
+    pay: d.pay,
+    paid: d.pay === 'Di tempat' ? false : d.pay === 'DP 50%' ? 'dp' : true,
+    st: 'pending',
+    mine: true,
+    note: d.note,
+    wa: d.wa,
+    lines
+  };
+
+  try {
+    M.bookings[id] = booking;
+    if (S.login && off) M.pts = Math.max(0, M.pts - (d.use == 1 ? 100 : 250));
+    saveLocal();
+  } catch (e) {
+    return toast('Gagal booking: ' + (e.message || e.code), true);
+  }
+
+  S.last = id;
+  S.draft = newDraft();
+  toast('Booking terkirim ke admin');
+  go('struk');
+}
+
+async function sendSuggestion() {
+  if (!S.sug.trim()) return toast('Tulis saran dulu');
+  const id = 'm_' + Date.now();
+  await safe(() => {
+    M.msgs[id] = { id, t: S.sug.trim(), n: 1, ts: Date.now() };
+  }, 'Saran terkirim ke karyawan');
+  S.sug = '';
+  render();
+}
+
+// Gambar QR ilustrasi (bukan QR sungguhan)
+function qrSvg(id) {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  let cells = '';
+  for (let y = 0; y < 21; y++) {
+    for (let x = 0; x < 21; x++) {
+      h = (h * 1103515245 + 12345) >>> 0;
+      const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+      const on = finder
+        ? (x % 6 == 0 || y % 6 == 0 || x == 14 || x == 20 || y == 14 || y == 20 || (x % 6 > 1 && x % 6 < 5 && y % 6 > 1 && y % 6 < 5))
+        : (h >>> 16) % 2;
+      if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 21 21" width="130" fill="currentColor">${cells}</svg>`;
+}
+
+/* =====================================================
+   F. WEB PELANGGAN: TAMPILAN
+   ===================================================== */
+function bannerHtml() {
+  const b = cfg().ban[S.slide] || {};
+  const dots = [0, 1, 2].map(i => i == S.slide ? '●' : '○').join(' ');
+  return `<div class="ban" style="${bannerBg(b)}">${bannerBg(b) ? '' : esc(b.t)}</div>
+          <div class="mu" style="text-align:center;margin:8px 0">${dots}</div>`;
+}
+setInterval(() => {                       // banner geser otomatis tiap 4 detik
+  S.slide = (S.slide + 1) % 3;
+  const el = $('#ban');
+  if (el) el.innerHTML = bannerHtml();
+}, 4000);
+
+const header = (title, back) => `
+  <div class="g" style="margin-bottom:12px">
+    <a onclick="go('${back}')" style="cursor:pointer;font-size:22px">←</a>
+    <h2>${title}</h2>
+  </div>`;
+
+const SCREENS = {
+
+  home: () => `
+    <div class="row">
+      <h2>D'ANTARA <span style="color:var(--r)">BARBERSHOP</span></h2>
+      ${S.login ? '<span class="pill">Rizky</span>' : `<button class="btn s n" onclick="go('login')">Masuk</button>`}
+    </div>
+    <div id="ban" style="margin-top:12px">${bannerHtml()}</div>
+    <h1>Potongan pas, tanpa nebak.</h1>
+    <p class="mu" style="font-size:14px">Cek bentuk wajah, dapat rekomendasi gaya, lalu booking barber dari rumah.</p>
+    <div style="margin:4px 0 8px">
+      <span class="pill">★ 4.8 rating</span> <span class="pill">4 barber bersertifikat</span> <span class="pill">Buka 10.00–21.00</span>
+    </div>
+    <button class="btn" onclick="go('face')">Mulai cek wajah</button>
+    <button class="btn o" onclick="go('barber')">Langsung booking</button>
+    <h3 style="margin-top:14px">Cara kerja</h3>
+    ${['Face Match AI (kamera/selfie)', 'Rekomendasi gaya rambut', 'Barber Match + pilih jam', 'Struk digital, poin, riwayat']
+      .map((t, i) => `<div class="card step"><i>${i + 1}</i>${t}</div>`).join('')}
+    <a class="mu" href="#" style="display:block;text-align:center;margin-top:10px">← Ganti peran</a>`,
+
+  login: () => `
+    ${header('Masuk / Daftar', 'home')}
+    <h1>Masuk untuk kumpulkan poin</h1>
+    <p class="mu">Poin, stamp, riwayat, dan Style Passport tersimpan di akunmu.</p>
+    <button class="btn n" onclick="doLogin()">Lanjutkan dengan Google</button>
+    <p class="mu" style="text-align:center">atau pakai no. HP</p>
+    <input class="in" placeholder="+62 8xx xxxx xxxx">
+    <button class="btn" onclick="S.otp=1;render()">Kirim kode OTP (WA / SMS)</button>
+    ${S.otp ? `
+      <div class="card">
+        <div class="mu">Langkah 2 · Masukkan kode OTP</div>
+        <input class="in" maxlength="6" placeholder="6 digit (demo: bebas)">
+        <button class="btn n" onclick="doLogin()">Masuk</button>
+      </div>` : ''}
+    <p class="mu">Belum punya akun? Otomatis terdaftar saat pertama masuk.</p>
+    <a class="mu" style="display:block;text-align:center;text-decoration:underline;cursor:pointer"
+       onclick="S.guest=1;go(S.ret||'home');S.ret=null">Lanjut sebagai tamu (tanpa poin)</a>`,
+
+  face: () => `
+    ${header('Face Match AI', 'home')}
+    <div class="ban" style="height:190px;justify-content:center;align-items:center;font-size:16px;border:3px dashed #ffffff66">
+      ${S.busy ? 'Menganalisis wajah…' : 'Kamera siap'}
+    </div>
+    <p class="mu">Rambut ke belakang, wajah lurus, cahaya terang. Foto tidak disimpan. (Demo: hasil AI disimulasikan.)</p>
+    <button class="btn" onclick="scanFace()">Buka kamera (video 3 detik)</button>
+    <button class="btn o" onclick="scanFace()">Selfie / pilih foto</button>
+    ${S.face ? `
+      <div class="card">
+        <div class="mu">Hasil AI</div>
+        <h2>Bentuk wajah: ${S.face}</h2>
+        ${FACES[S.face].map(f => `
+          <div class="g" style="margin:8px 0">
+            <div class="av" style="border-radius:12px">${f[0][0]}</div>
+            <div><b>${f[0]}</b><div class="mu">gaya ${f[1]}</div></div>
+          </div>`).join('')}
+      </div>
+      <button class="btn n" onclick="go('barber')">Lihat barber yang cocok →</button>` : ''}`,
+
+  barber: () => {
+    const wanted = S.face ? FACES[S.face].map(f => f[1]) : [];
+    const matchCount = b => b.s.filter(s => wanted.includes(s)).length;
+    let list = BARBERS.map((b, i) => ({ b, i })).filter(o => S.cat === 'Semua' || o.b.s.includes(S.cat));
+    if (S.face) list.sort((a, c) => matchCount(c.b) - matchCount(a.b));
+
+    return `
+      ${header('Pilih Barber', 'home')}
+      ${['Semua', 'Fade', 'Klasik', 'Textured'].map(c => `<button class="chip ${S.cat === c ? 'on' : ''}" onclick="S.cat='${c}';render()">${c}</button>`).join('')}
+      <div class="mu" style="margin:6px 0">${S.face ? 'Diurutkan sesuai gaya wajah ' + S.face : 'Cek wajah dulu supaya urutannya cocok untukmu'}</div>
+      ${list.map(({ b, i }) => `
+        <div class="card">
+          <div class="g" style="align-items:flex-start">
+            <div class="av">${b.n[0]}</div>
+            <div style="flex:1">
+              <div class="row"><h3>${b.n}</h3><b style="color:var(--r)">${rp(b.p)}</b></div>
+              <div class="mu">${b.r}</div>
+              ${S.face ? `<span class="pill done">✓ Cocok ${matchCount(b)}/3 gaya</span>` : ''}
+              <div>${b.s.join(' · ')}</div>
+              <div class="mu">${b.y} th · ★${b.k}<br>Sertifikat: ${b.c}</div>
+            </div>
+          </div>
+          <button class="btn" onclick="pickBarber(${i})">Pilih ${b.n.split(' ')[0]}</button>
+        </div>`).join('')}`;
+  },
+
+  add: () => {
+    const c = calc(), b = BARBERS[S.draft.b];
+    return `
+      ${header('Layanan Tambahan', 'barber')}
+      <div class="card row"><span>${b.n} · Cukur</span><b>${rp(b.p)}</b></div>
+      <div class="mu">Opsional, pilih yang kamu mau</div>
+      ${ADDONS.map((a, i) => !cfg().act[i] ? '' : `
+        <div class="card ${S.draft.add.includes(i) ? 'sel' : ''}" style="cursor:pointer" onclick="toggleAddon(${i})">
+          <div class="row">
+            <div><b>${S.draft.add.includes(i) ? '✓ ' : ''}${a[0]}</b><div class="mu">±${a[2]} mnt</div></div>
+            <b>+${rp(a[1])}</b>
+          </div>
+        </div>`).join('')}
+      <div class="card" style="background:var(--nv);color:#fff">
+        <div class="row"><span>Total sementara</span><span class="big">${rp(c.p)}</span></div>
+        <div style="opacity:.7;font-size:12px">Durasi ±${c.m} mnt · menentukan jam yang tersedia</div>
+      </div>
+      <button class="btn" onclick="go('book')">Lanjut pilih jadwal →</button>
+      <a class="mu" style="display:block;text-align:center;text-decoration:underline;cursor:pointer" onclick="S.draft.add=[];go('book')">Lewati, cukur saja</a>`;
+  },
+
+  book: () => {
+    const c = calc(), d = S.draft;
+    return `
+      ${header('Booking', 'add')}
+      <div class="card">
+        <b>${BARBERS[d.b].n}</b> · Cukur${d.add.map(i => ' + ' + ADDONS[i][0].split(' ')[0]).join('')}<br>
+        <b style="color:var(--r)">${rp(c.p)}</b> · ±${c.m} mnt
+      </div>
+      <h3>Tanggal</h3>
+      ${DAYS.map((n, i) => `<button class="chip ${d.day === i ? 'on' : ''}" onclick="S.draft.day=${i};S.draft.t=null;render()">${i ? dayLabel(i) : 'Hari ini ' + dayLabel(0).split(' ')[1]}</button>`).join('')}
+      <h3 style="margin-top:10px">Jam <span class="mu">(yang dicoret sudah penuh)</span></h3>
+      ${HOURS.map(h => {
+        const full = isTaken(d.b, d.day, h, c.m) || h + Math.ceil(c.m / 60) > 21;
+        return `<button class="chip ${d.t === h ? 'on' : ''}" ${full ? 'disabled' : ''} onclick="S.draft.t=${h};render()">${h}:00</button>`;
+      }).join('')}
+      <div class="card mu">${S.login ? 'Masuk sebagai Rizky · 0812-xxxx-1234' : 'Belum masuk (tamu)'}</div>
+      <input class="in" placeholder="No. WhatsApp" value="${esc(d.wa)}" oninput="S.draft.wa=this.value">
+      <textarea class="in" rows="3" placeholder="Catatan gaya (masuk Style Passport)" oninput="S.draft.note=this.value">${esc(d.note)}</textarea>
+      <button class="btn" onclick="toPayment()">Lanjut ke pembayaran →</button>
+      <div class="card mu">+25 poin setelah cukur selesai</div>`;
+  },
+
+  pay: () => {
+    const d = S.draft, c = calc(), off = discount(), total = c.p - off, b = BARBERS[d.b];
+    const option = (v, text, enabled) => `
+      <div class="card ${d.use === v ? 'sel' : ''}" style="${enabled ? 'cursor:pointer' : 'opacity:.4'}" ${enabled ? `onclick="S.draft.use=${v};render()"` : ''}>
+        ${d.use === v ? '◉' : '○'} ${text}
+      </div>`;
+    const buttonText = d.pay === 'Di tempat' ? 'Konfirmasi booking' : d.pay === 'DP 50%' ? 'Bayar DP ' + rp(total / 2) : 'Bayar ' + rp(total);
+
+    return `
+      ${header('Pembayaran', 'book')}
+      <div class="card">
+        <div class="mu">Ringkasan · ${dayLabel(d.day)} ${d.t}:00</div>
+        <div class="row"><span>Cukur · ${b.n.split(' ')[0]}</span><span>${rp(b.p)}</span></div>
+        ${d.add.map(i => `<div class="row"><span>${ADDONS[i][0]}</span><span>${rp(ADDONS[i][1])}</span></div>`).join('')}
+        <hr style="border:0;border-top:1px solid var(--ln)">
+        <div class="row"><b>Subtotal</b><b>${rp(c.p)}</b></div>
+      </div>
+      ${S.login ? `
+        <h3>Pakai poin <span class="mu">(kamu punya ${M.pts})</span></h3>
+        ${option(0, 'Tidak pakai poin', true)}
+        ${option(1, 'Potongan Rp10.000 (−100 poin)', M.pts >= 100)}
+        ${option(2, 'Voucher cukur gratis (butuh 250 poin)', M.pts >= 250)}`
+        : '<div class="card mu">Masuk dulu kalau mau pakai poin.</div>'}
+      <h3>Metode bayar</h3>
+      ${['QRIS', 'Transfer', 'E-Wallet', 'DP 50%', 'Di tempat'].map(m => `<button class="chip ${d.pay === m ? 'on' : ''}" onclick="S.draft.pay='${m}';render()">${m}</button>`).join('')}
+      <div class="card row" style="margin-top:14px"><span>Total</span><span class="big">${rp(total)}</span></div>
+      <button class="btn" onclick="submitBooking()">${buttonText}</button>`;
+  },
+
+  struk: () => {
+    const x = M.bookings[S.last];
+    if (!x) return header('Struk Digital', 'home') + '<p class="mu">Memuat struk…</p>';
+    const di = dayIndex(x);
+    return `
+      ${header('Struk Digital', 'home')}
+      <div class="card" style="border-style:dashed;border-width:2px">
+        <div style="text-align:center"><h2>D'ANTARA BARBERSHOP</h2><div class="mu">Bukti pembayaran</div></div>
+        <div class="row" style="margin:10px 0">
+          <h2>${x.id}</h2>
+          <span class="pill ${x.paid === true ? 'done' : 'pending'}">${x.paid === true ? 'LUNAS' : x.paid === 'dp' ? 'DP 50%' : 'BELUM BAYAR'}</span>
+        </div>
+        <div class="row"><span class="mu">Tanggal</span><span>${di !== undefined ? dayLabel(di) : x.dt} · ${x.t}:00</span></div>
+        <div class="row"><span class="mu">Barber</span><span>${BARBERS[x.b].n}</span></div>
+        <div class="row"><span class="mu">Pelanggan</span><span>${S.login ? 'Rizky Fadli' : 'Tamu'}</span></div>
+        <hr style="border:0;border-top:1px dashed var(--mu)">
+        ${(x.lines || []).map(l => `<div class="row"><span>${esc(l[0])}</span><span>${l[1] < 0 ? '−' : ''}${Math.abs(l[1])}.000</span></div>`).join('')}
+        <hr style="border:0;border-top:1px dashed var(--mu)">
+        <div class="row"><b>TOTAL</b><b>${rp(x.total)}</b></div>
+        <div class="row"><span class="mu">Metode</span><span>${x.pay}</span></div>
+      </div>
+      <div class="card" style="text-align:center">${qrSvg(x.id)}<div class="mu">QR check-in (ilustrasi)</div></div>
+      <div class="card row"><b>Status booking</b>${pill(x.st)}</div>
+      <p class="mu" style="text-align:center">Tunjukkan QR ini ke barber saat tiba. +25 poin masuk setelah cukur selesai.</p>
+      <div class="g">
+        <button class="btn o" onclick="toast('Struk disimpan (demo)')">Simpan PDF</button>
+        <button class="btn o" onclick="toast('Dibagikan ke WA (demo)')">Bagikan WA</button>
+      </div>
+      <button class="btn" onclick="go('acc')">Ke riwayat</button>`;
+  },
+
+  acc: () => {
+    const mine = byTime(allBookings().filter(x => x.mine)).reverse();
+    const pct = Math.min(100, M.pts / 2.5);
+
+    let tab;
+    if (S.acc === 'Riwayat') {
+      tab = mine.map(x => `
+        <div class="card">
+          <div class="row"><b>${dayIndex(x) !== undefined ? dayLabel(dayIndex(x)) : x.dt} · ${x.t}:00</b>${pill(x.st)}</div>
+          ${BARBERS[x.b].n.split(' ')[0]} · ${esc(x.svc)} · ${rp(x.total)}
+          <div class="row">
+            <span class="mu">${x.paid === true ? 'Lunas' : 'Belum lunas'}${x.st === 'done' ? ' · +25 poin' : ' · +25 poin nanti'}</span>
+            <button class="btn s o" onclick="S.last='${x.id}';go('struk')">Struk</button>
+          </div>
+        </div>`).join('') || '<div class="card mu">Belum ada booking. Yuk booking pertamamu.</div>';
+    } else if (S.acc === 'Voucher') {
+      tab = `<div class="card">${M.pts >= 250 ? 'Kamu punya 1 voucher cukur gratis. Pakai di halaman pembayaran.' : 'Belum ada voucher. Kumpulkan 250 poin untuk cukur gratis.'}</div>`;
+    } else {
+      const note = (mine.find(x => x.note) || {}).note;
+      tab = `<div class="card"><h3>Style Passport</h3>${note ? esc(note) : '<span class="mu">Belum ada catatan. Tulis catatan gaya saat booking, maka tersimpan di sini.</span>'}</div>`;
+    }
+
+    return `
+      <div class="row"><h1>Akun Saya</h1><button class="btn s o" onclick="S.login=false;S.guest=false;go('home')">Keluar</button></div>
+      <div class="card g">
+        <div class="av">R</div>
+        <div><b>Rizky Fadli</b><br>0812-xxxx-1234<div class="mu">Terhubung: Google · No. HP</div></div>
+      </div>
+      <div class="pts">
+        <div class="row"><span>Poin saya</span><span class="big">${M.pts} / 250</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div style="font-size:12px;opacity:.8">+25 poin tiap cukur selesai · 100 poin = potongan Rp10.000 · 250 poin = voucher cukur gratis 1x. Di 250 poin berhenti bertambah sampai ditukar.</div>
+      </div>
+      <div class="g" style="margin:10px 0">
+        <div class="card" style="flex:1;margin:0;${M.pts >= 100 ? '' : 'opacity:.4'}"><b>Potongan Rp10.000</b><div class="mu">−100 poin</div></div>
+        <div class="card" style="flex:1;margin:0;${M.pts >= 250 ? '' : 'opacity:.4'}"><b>Voucher cukur</b><div class="mu">250 poin</div></div>
+      </div>
+      ${['Riwayat', 'Voucher', 'Style Passport'].map(t => `<button class="chip ${S.acc === t ? 'on' : ''}" onclick="S.acc='${t}';render()">${t}</button>`).join('')}
+      ${tab}
+      <div class="card row" style="cursor:pointer" onclick="go('help')"><b>Bantuan & Info</b>›</div>`;
+  },
+
+  help: () => `
+    ${header('Bantuan & Info', 'acc')}
+    ${[['Pusat Bantuan (FAQ)', 'Cara booking, bayar, poin, batal'],
+       ['Chat CS', 'Balasan cepat via WhatsApp'],
+       ['Hubungi Kami', 'Telepon · Email · Instagram'],
+       ['Tentang Kami', 'Cerita, tim barber, sertifikasi'],
+       ['Syarat & Privasi', 'Kebijakan pembatalan & data']]
+      .map(a => `<div class="card row" style="cursor:pointer" onclick="toast('${a[0]} (demo)')"><div><b>${a[0]}</b><div class="mu">${a[1]}</div></div>›</div>`).join('')}
+    <div class="card">
+      <h3>Lokasi & jam buka</h3>
+      <div class="ban" style="height:90px;justify-content:center;align-items:center;font-size:14px;margin:8px 0">Peta lokasi</div>
+      Setiap hari 10.00–21.00 · [ALAMAT]
+    </div>
+    <div class="card">
+      <h3>Kotak saran cepat</h3>
+      <textarea class="in" rows="3" placeholder="Tulis saranmu…" oninput="S.sug=this.value">${esc(S.sug)}</textarea>
+      <button class="btn" onclick="sendSuggestion()">Kirim saran</button>
+    </div>`
+};
+
+// Menu bawah: [layar, ikon, label, layar-layar yang dianggap satu menu]
+const NAV = [
+  ['home',   '🏠', 'Beranda', ['home', 'login']],
+  ['face',   '📷', 'Scan',    ['face']],
+  ['barber', '✂️', 'Barber',  ['barber', 'add']],
+  ['book',   '📅', 'Booking', ['book', 'pay', 'struk']],
+  ['acc',    '👤', 'Akun',    ['acc', 'help']]
+];
+
+function navTo(key) {
+  if (key === 'book') return go(S.draft.b === null ? 'barber' : 'book');
+  if (key === 'acc' && !S.login) return go('login');
+  go(key);
+}
+
+function renderCustomer() {
+  const old = $('#scr');
+  const scroll = old ? old.scrollTop : 0;
+  $('#root').innerHTML = `
+    <div class="app">
+      <div class="pole"></div>
+      <div id="scr"></div>
+      <nav id="nav">
+        ${NAV.map(n => `<a class="${n[3].includes(S.scr) ? 'on' : ''}" onclick="navTo('${n[0]}')"><b>${n[1]}</b>${n[2]}</a>`).join('')}
+      </nav>
+    </div>`;
+  $('#scr').innerHTML = SCREENS[S.scr]();
+  $('#scr').scrollTop = scroll;
+}
+
+/* =====================================================
+   G. PANEL ADMIN: AKSI
+   ===================================================== */
+// Terima / tolak booking
+const setStatus = (id, st) => safe(() => {
+  if (M.bookings[id]) M.bookings[id].st = st;
+});
+
+// Klik sel jadwal: pilih booking, atau blok / buka jam kosong
+function clickCell(barber, hour) {
+  const dt = isoDate(S.jd);
+  const x = allBookings().find(y => y.b === barber && y.dt === dt && y.st !== 'no' && hour >= y.t && hour < y.t + hoursOf(y));
+  if (x && x.blk) return safe(() => { delete M.bookings[x.id]; });
+  if (x) { S.sel = x.id; return render(); }
+  const id = 'BLK' + Date.now();
+  safe(() => {
+    M.bookings[id] = { id, blk: true, cust: 'Istirahat', b: barber, dt, t: hour, dur: 60, st: 'ok', total: 0 };
+  });
+}
+
+// Check-in, Mulai, Selesai
+function workflow(action) {
+  const x = M.bookings[S.sel];
+  if (!x) return;
+
+  if (action === 'checkin') {
+    return safe(() => { x.ci = true; });
+  }
+  if (action === 'start') {
+    if (x.st !== 'ok') return toast('Terima booking dulu');
+    return safe(() => { x.st = 'doing'; x.start = now(); });
+  }
+  if (action === 'finish') {
+    if (x.st !== 'doing') return toast('Klik Mulai dulu');
+    safe(() => {
+      x.st = 'done';
+      if (x.mine) M.pts = Math.min(250, M.pts + 25);
+    }, x.mine ? 'Selesai, +25 poin masuk ke pelanggan' : 'Selesai');
+  }
+}
+
+function markCashPaid() {
+  const x = M.bookings[S.ksel];
+  if (!x) return toast('Pilih transaksi dulu');
+  safe(() => { x.paid = true; }, 'Pembayaran ditandai lunas');
+}
+
+// Kelola: layanan & banner
+function toggleService(i) {
+  const c = structuredClone(cfg());
+  c.act[i] ^= 1;
+  saveCfg(c);
+}
+function setBanner(i, key, value) {
+  const c = structuredClone(cfg());
+  c.ban[i] = { ...c.ban[i], [key]: value };
+  saveCfg(c);
+}
+function uploadBanner(i, file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    setBanner(i, 'img', reader.result);
+    toast('Gambar banner ' + (i + 1) + ' terpasang');
+  };
+  reader.onerror = () => toast('Gagal membaca file gambar', true);
+  reader.readAsDataURL(file);
+}
+
+const markRead = id => safe(() => { if (M.msgs[id]) M.msgs[id].n = 0; });
+
+/* ----- Kolom password (tombol mata) & pesan error ----- */
+const ICON_EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.7 10.7 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>';
+
+function pwField(id, placeholder, autocomplete, errId, onEnter) {
+  const enter = onEnter ? `onkeydown="if(event.key==='Enter')${onEnter}"` : '';
+  return `<div class="pwf">
+    <input class="in" id="${id}" type="password" placeholder="${placeholder}" autocomplete="${autocomplete}" ${enter} oninput="clearErr('${errId}')">
+    <button type="button" class="eye" onclick="togglePw('${id}',this)" aria-label="Lihat password">${ICON_EYE}</button>
+  </div>`;
+}
+
+function togglePw(id, btn) {
+  const input = $('#' + id);
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.innerHTML = show ? ICON_EYE_OFF : ICON_EYE;
+  btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Lihat password');
+}
+
+function showErr(boxId, msg, fieldIds) {
+  const box = $('#' + boxId);
+  if (box) { box.textContent = '⚠ ' + msg; box.classList.add('on'); }
+  fieldIds.forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('err', 'shake');
+  });
+  const first = $('#' + fieldIds[0]);
+  if (first) { first.focus(); first.select(); }
+  toast(msg, true);
+}
+
+function clearErr(boxId) {
+  const box = $('#' + boxId);
+  if (!box) return;
+  box.textContent = '';
+  box.classList.remove('on');
+  box.parentElement.querySelectorAll('.in.err').forEach(i => i.classList.remove('err', 'shake'));
+}
+
+/* ----- Login & password admin (mandiri di device) ----- */
+async function currentHash() {
+  return M.pw || await sha(DEFAULT_PASSWORD);
+}
+
+async function adminLogin() {
+  const value = $('#pw').value;
+  if (!value) return showErr('pwErr', 'Masukkan password dulu', ['pw']);
+  if (await sha(value) !== await currentHash()) return showErr('pwErr', 'Password salah. Coba lagi.', ['pw']);
+  S.auth = true;
+  try { sessionStorage.setItem('dantara_auth', '1'); } catch (e) {}
+  render();
+}
+
+function adminLogout() {
+  S.auth = false;
+  try { sessionStorage.removeItem('dantara_auth'); } catch (e) {}
+  render();
+}
+
+async function changePassword() {
+  const oldPw = $('#pw0').value, newPw = $('#pw1').value, confirmPw = $('#pw2').value;
+  if (await sha(oldPw) !== await currentHash()) return showErr('pwErr2', 'Password lama salah', ['pw0']);
+  if (newPw.length < 6) return showErr('pwErr2', 'Password baru minimal 6 karakter', ['pw1']);
+  if (newPw !== confirmPw) return showErr('pwErr2', 'Konfirmasi password tidak cocok', ['pw2']);
+  const hash = await sha(newPw);
+  await safe(() => { M.pw = hash; }, 'Password berhasil diganti');
+  ['#pw0', '#pw1', '#pw2'].forEach(id => { if ($(id)) $(id).value = ''; });
+}
+
+/* =====================================================
+   H. PANEL ADMIN: TAMPILAN
+   ===================================================== */
+const TITLES = { dash: 'Dashboard', bk: 'Booking Masuk', jad: 'Jadwal Barber', kas: 'Kasir & Struk', kel: 'Kelola', msg: 'Pesan & Saran', set: 'Pengaturan' };
+
+function bookingTable(list, showDate) {
+  const head = `<tr>${showDate ? '<th>Tgl</th>' : ''}<th>Jam</th><th>Pelanggan</th><th>Barber</th><th>Layanan</th><th>Bayar</th><th>Aksi</th></tr>`;
+  const rows = list.map(x => `
+    <tr>
+      ${showDate ? `<td>${dayIndex(x) !== undefined ? DAYS[dayIndex(x)] : x.dt}</td>` : ''}
+      <td>${x.t}:00</td>
+      <td>${esc(x.cust)}</td>
+      <td>${BARBERS[x.b].n.split(' ')[0]}</td>
+      <td>${esc(x.svc)}</td>
+      <td>${payLabel(x)}</td>
+      <td>${x.st === 'pending'
+        ? `<button class="btn s" onclick="setStatus('${x.id}','ok')">Terima</button><button class="btn s o" onclick="setStatus('${x.id}','no')">Tolak</button>`
+        : pill(x.st)}</td>
+    </tr>`).join('');
+  const empty = '<tr><td colspan="7" class="mu">Belum ada booking. Tunggu pelanggan booking, atau klik "Isi data contoh" di menu kiri.</td></tr>';
+  return `<div class="sc"><table>${head}${list.length ? rows : empty}</table></div>`;
+}
+
+const PANELS = {
+
+  dash: () => {
+    const today = realBookings().filter(x => x.dt === isoDate(0) && x.st !== 'no');
+    const revenue = today.filter(x => x.paid === true).reduce((sum, x) => sum + x.total, 0);
+    const working = realBookings().filter(x => x.st === 'doing');
+    const stats = [
+      ['Booking hari ini', today.length],
+      ['Menunggu konfirmasi', realBookings().filter(x => x.st === 'pending').length],
+      ['Pendapatan hari ini', rp(revenue)],
+      ['Pelanggan hari ini', new Set(today.map(x => x.cust)).size]
+    ];
+    return `
+      <div class="grid">${stats.map((a, i) => `<div class="card stat withic"><div class="ic">${['📅', '⏳', '💰', '👥'][i]}</div><div><div class="mu">${a[0]}</div><div class="big">${a[1]}</div></div></div>`).join('')}</div>
+      <div class="two">
+        <div class="card"><h3>Booking masuk</h3>${bookingTable(byTime(today))}</div>
+        <div class="card">
+          <h3>Sedang dikerjakan</h3>
+          ${working.length
+            ? working.map(x => `<div class="card" style="border-left:5px solid var(--r)">${BARBERS[x.b].n.split(' ')[0]} · ${esc(x.cust)}<br><span class="mu">mulai ${x.start || '-'} · ±${x.dur} mnt</span></div>`).join('')
+            : '<div class="mu">Belum ada. Mulai dari Jadwal Barber.</div>'}
+          <h3 style="margin-top:12px">Barber kosong</h3>
+          ${BARBERS.map((b, i) => working.some(x => x.b === i) ? '' : `<div class="card g"><span style="color:#2E9E5B">●</span>${b.n.split(' ')[0]} · tersedia</div>`).join('')}
+        </div>
+      </div>`;
+  },
+
+  bk: () => `<div class="card">${bookingTable(byTime(realBookings()), true)}</div>`,
+
+  jad: () => {
+    const x = M.bookings[S.sel], dt = isoDate(S.jd);
+
+    const cellClass = y => {
+      if (!y) return '';
+      if (y.blk) return 'b';
+      return 'f ' + ({ pending: 'p', doing: 'd', done: 'k' }[y.st] || '');
+    };
+
+    const grid = HOURS.map(h => `
+      <tr>
+        <td class="mu">${h}:00</td>
+        ${BARBERS.map((b, i) => {
+          const y = allBookings().find(z => z.b === i && z.dt === dt && z.st !== 'no' && h >= z.t && h < z.t + hoursOf(z));
+          return `<td><div class="cell ${cellClass(y)}" onclick="clickCell(${i},${h})">${y ? (h === y.t ? esc(y.cust) : '↳') : ''}</div></td>`;
+        }).join('')}
+      </tr>`).join('');
+
+    const detail = x && !x.blk ? `
+      <p><b>${x.id}</b> · ${x.t}:00 · ${esc(x.cust)}<br>
+         ${BARBERS[x.b].n} · ${esc(x.svc)}<br>
+         ${rp(x.total)} · ${payLabel(x)}<br>
+         ${pill(x.st)}${x.mine ? `<br><span class="mu">Poin pelanggan: ${M.pts}</span>` : ''}</p>
+      <div class="card"><b>Style Passport</b><br>${esc(x.note) || '<span class="mu">Belum ada catatan.</span>'}</div>
+      <button class="btn o" onclick="workflow('checkin')">Check-in (scan QR)${x.ci ? ' ✓' : ''}</button>
+      <button class="btn n" onclick="workflow('start')">Mulai</button>
+      <button class="btn" onclick="workflow('finish')">Selesai → +25 poin otomatis</button>`
+      : '<p class="mu">Klik kotak berwarna di jadwal.</p>';
+
+    return `
+      <div class="two">
+        <div class="card">
+          ${DAYS.map((n, i) => `<button class="chip ${S.jd === i ? 'on' : ''}" onclick="S.jd=${i};render()">${n}</button>`).join('')}
+          <div class="mu" style="margin:6px 0">Warna = terisi · putus-putus = kosong · klik kotak kosong untuk blok jam libur/istirahat (klik lagi untuk membuka)</div>
+          <div class="sc"><table><tr><th></th>${BARBERS.map(b => `<th>${b.n.split(' ')[0]}</th>`).join('')}</tr>${grid}</table></div>
+        </div>
+        <div class="card"><h3>Detail booking</h3>${detail}</div>
+      </div>`;
+  },
+
+  kas: () => {
+    const list = byTime(realBookings().filter(x => x.dt === isoDate(0) && x.st !== 'no'));
+    const paid = list.filter(x => x.paid === true);
+    const total = paid.reduce((sum, x) => sum + x.total, 0);
+    const cash = paid.filter(x => x.pay === 'Tunai' || x.pay === 'Di tempat').reduce((sum, x) => sum + x.total, 0);
+    const cashPct = total ? Math.round(cash / total * 100) : 0;
+    const week = [320, 410, 380, 520, 450, 600, total];
+
+    return `
+      <div class="two">
+        <div class="card">
+          <h3>Transaksi hari ini</h3>
+          <div class="sc"><table>
+            <tr><th>Kode</th><th>Pelanggan</th><th>Total</th><th>Metode</th><th>Status</th></tr>
+            ${list.map(x => `
+              <tr class="${S.ksel === x.id ? 'sl' : ''}" style="cursor:pointer" onclick="S.ksel='${x.id}';render()">
+                <td>${x.id}</td><td>${esc(x.cust)}</td><td>${x.total}.000</td><td>${x.pay}</td>
+                <td>${x.paid === true ? 'Lunas' : x.paid === 'dp' ? 'DP 50%' : 'Belum bayar'}</td>
+              </tr>`).join('')}
+          </table></div>
+          <button class="btn s" onclick="markCashPaid()">Tandai tunai diterima</button>
+          <button class="btn s o" onclick="toast('Struk dikirim ulang')">Kirim ulang struk</button>
+        </div>
+        <div class="card">
+          <h3>Ringkasan harian</h3>
+          <div class="grid">
+            <div class="card stat"><div class="mu">Total</div><div class="big">${rp(total)}</div></div>
+            <div class="card stat"><div class="mu">Tunai / non-tunai</div><div class="big">${cashPct}% / ${total ? 100 - cashPct : 0}%</div></div>
+          </div>
+          <div class="mu">Pendapatan 7 hari (rb, terakhir = hari ini)</div>
+          ${week.map(v => `<div class="hb"><i style="width:${Math.min(100, v / 6)}%"></i></div>`).join('')}
+          <button class="btn n" onclick="toast('Kasir ditutup, laporan dibuat (demo)')">Tutup kasir & unduh laporan</button>
+        </div>
+      </div>`;
+  },
+
+  kel: () => `
+    <div class="two">
+      <div class="card">
+        <h3>Layanan & harga</h3>
+        <div class="mu">Klik status untuk aktif/nonaktif. Langsung berlaku di web pelanggan.</div>
+        <table>
+          <tr><td>Cukur (per barber)</td><td>Rp40–75rb</td><td><span class="pill done">Aktif</span></td></tr>
+          ${ADDONS.map((a, i) => `
+            <tr>
+              <td>${a[0]}</td><td>${rp(a[1])}</td>
+              <td><button class="btn s ${cfg().act[i] ? '' : 'o'}" onclick="toggleService(${i})">${cfg().act[i] ? 'Aktif' : 'Nonaktif'}</button></td>
+            </tr>`).join('')}
+        </table>
+        <h3 style="margin-top:14px">Aturan poin</h3>
+        <p>+25 poin / cukur selesai · 100 poin = potongan Rp10.000 · 250 poin = voucher cukur gratis (maks 250)</p>
+      </div>
+      <div class="card">
+        <h3>Banner iklan (3 slide)</h3>
+        ${cfg().ban.map((b, i) => `
+          <div class="card">
+            <div class="ban" style="height:70px;font-size:14px;${bannerBg(b)}">${bannerBg(b) ? '' : 'Slide ' + (i + 1)}</div>
+            <input class="in" value="${esc(b.t)}" placeholder="Teks banner (tampil jika belum ada gambar)" onchange="setBanner(${i},'t',this.value)">
+            <label class="btn s o">Unggah gambar<input type="file" accept="image/*" hidden onchange="uploadBanner(${i},this.files[0])"></label>
+            ${b.img ? `<button class="btn s o" onclick="setBanner(${i},'img','')">Hapus gambar</button>` : ''}
+          </div>`).join('')}
+        <div class="mu">Geser otomatis tiap 4 detik. Ukuran saran 860×300 px.</div>
+      </div>
+    </div>`,
+
+  msg: () => {
+    const list = Object.values(M.msgs).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return `
+      <div class="card">
+        ${list.map(m => `
+          <div class="card row" style="cursor:pointer" onclick="markRead('${m.id}')">
+            <span>${esc(m.t)}</span>${m.n ? '<span class="pill pending">Baru</span>' : ''}
+          </div>`).join('') || '<div class="mu">Belum ada pesan.</div>'}
+      </div>`;
+  },
+
+  set: () => `
+    <div class="card" style="max-width:420px">
+      <h3>Ganti password admin</h3>
+      <p class="mu">Password dipakai saat masuk sebagai admin di browser/device ini. Minimal 6 karakter.</p>
+      ${pwField('pw0', 'Password lama', 'current-password', 'pwErr2')}
+      ${pwField('pw1', 'Password baru', 'new-password', 'pwErr2')}
+      ${pwField('pw2', 'Ulangi password baru', 'new-password', 'pwErr2', 'changePassword()')}
+      <div class="ferr" id="pwErr2"></div>
+      <button class="btn" onclick="changePassword()">Simpan password</button>
+    </div>`
+};
+
+function renderLogin() {
+  $('#root').innerHTML = `
+    <div class="hero">
+      <div class="pole"></div>
+      <div class="hero-in">
+        <div class="logo">✂</div>
+        <h1>D'ANTARA <span>BARBERSHOP</span></h1>
+        <p>Panel karyawan</p>
+      </div>
+    </div>
+    <div class="login">
+      <div class="card" style="padding:20px">
+        <h2>Masuk sebagai admin</h2>
+        <p class="mu">Masukkan password untuk membuka panel karyawan (default: admin123).</p>
+        ${pwField('pw', 'Password admin', 'current-password', 'pwErr', 'adminLogin()')}
+        <div class="ferr" id="pwErr"></div>
+        <div class="mu" style="margin:6px 0"><span style="color:#2E9E5B">●</span> Penyimpanan lokal aktif di device ini</div>
+        <button class="btn" onclick="adminLogin()">Masuk</button>
+      </div>
+      <a class="mu" href="#" style="display:block;text-align:center">← Ganti peran</a>
+    </div>`;
+}
+
+function renderAdmin() {
+  const pending = realBookings().filter(x => x.st === 'pending').length;
+  const unread = Object.values(M.msgs).filter(m => m.n).length;
+  const menu = [
+    ['dash', '📊  Dashboard', 0],
+    ['bk',   '📥  Booking Masuk', pending],
+    ['jad',  '🗓️  Jadwal Barber', 0],
+    ['kas',  '🧾  Kasir & Struk', 0],
+    ['kel',  '🛠️  Kelola', 0],
+    ['msg',  '💬  Pesan & Saran', unread],
+    ['set',  '⚙️  Pengaturan', 0]
+  ];
+
+  $('#root').innerHTML = `
+    <div class="adm">
+      <aside id="sd">
+        <div class="brand">
+          <div class="logo">✂</div>
+          <div><h2 style="color:#fff;line-height:1.05">D'ANTARA<br>BARBERSHOP</h2></div>
+        </div>
+        <div class="mu" style="color:#9fb0dd;margin-bottom:8px">Panel karyawan</div>
+        ${menu.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="S.tab='${t[0]}';render()"><span>${t[1]}</span>${t[2] ? `<b>${t[2]}</b>` : ''}</button>`).join('')}
+        <div style="margin-top:auto;font-size:12px;color:#9fb0dd">● Tersimpan lokal di browser ini (sinkron antar-tab).</div>
+        <button onclick="seedDemo()" style="border:1px solid #ffffff44">Isi data contoh</button>
+        <button onclick="adminLogout()">Keluar</button>
+      </aside>
+      <div style="flex:1;min-width:0">
+        <div class="pole"></div>
+        <div id="mn">
+          <div class="row" style="margin-bottom:12px">
+            <h1>${TITLES[S.tab]}</h1>
+            <span class="who"><i>P</i>Halo, Pratama (Admin)</span>
+          </div>
+          ${PANELS[S.tab]()}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* =====================================================
+   I. HALAMAN AWAL: PILIH PERAN
+   ===================================================== */
+function renderLanding() {
+  $('#root').innerHTML = `
+    <div class="hero">
+      <div class="pole"></div>
+      <div class="hero-in">
+        <div class="logo">✂</div>
+        <h1>D'ANTARA <span>BARBERSHOP</span></h1>
+        <p>Booking online, kasir, dan jadwal barber dalam satu sistem</p>
+      </div>
+    </div>
+    <div class="land">
+      <div class="card role">
+        <div class="ri">📱</div>
+        <div style="flex:1">
+          <h2>Pelanggan</h2>
+          <p class="mu">Cek wajah, pilih barber, booking, bayar, struk, poin.</p>
+          <a class="btn" href="#pelanggan">Masuk sebagai pelanggan</a>
+        </div>
+      </div>
+      <div class="card role">
+        <div class="ri">🔒</div>
+        <div style="flex:1">
+          <h2>Admin</h2>
+          <p class="mu">Booking masuk, jadwal barber, kasir, kelola layanan dan banner. Perlu password.</p>
+          <a class="btn n" href="#admin">Masuk sebagai admin</a>
+        </div>
+      </div>
+      <p class="mu"> Pilih: Sesuaikan peran anda ${M.err ? '<b>' + esc(M.err) + '</b>' : ''}</p>
+    </div>`;
+}
+
+/* =====================================================
+   J. RENDER UTAMA & ROUTING
+   ===================================================== */
+function render() {
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.type !== 'file') {
+    S.dirty = true;
+    return;
+  }
+  S.dirty = false;
+
+  const r = route();
+  if (r === 'pelanggan') renderCustomer();
+  else if (r === 'admin') S.auth ? renderAdmin() : renderLogin();
+  else renderLanding();
+
+  if (M.err && r) toast(M.err);
+}
+
+document.addEventListener('focusout', () => setTimeout(() => { if (S.dirty) render(); }, 50));
+addEventListener('hashchange', () => { S.dirty = false; render(); });
+
+render();
+boot();
+</script>
+</body>
+</html>
